@@ -1,8 +1,24 @@
-# OKDesk 0.1.0 · Windows i Chromebook
+# OKDesk 0.2.0 · Windows i Chromebook
 
 [![Windows i Chromebook](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml/badge.svg)](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml)
 
 Eksperymentalna wersja [RustDesk](https://github.com/rustdesk/rustdesk/tree/c3ba6f9b8e82266c839e86d104966ec568eb5f5f) z panelem OKDesk i wskazówkami bezpiecznej pomocy po polsku i angielsku. Projekt niezależny od zespołu RustDesk. Kod zmian i instrukcje budowania są dostępne tutaj, a oryginalne źródła pobierane z ustalonej rewizji podczas kompilacji.
+
+## Pobierz 0.2.0
+
+- [OKDesk-0.2.0-x64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18089001123)
+- [OKDesk-Chromebook-amd64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18087930551)
+- [OKDesk-Chromebook-arm64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18085944460)
+
+Archiwa z GitHub Actions wymagają zalogowania i mają ograniczony okres dostępności. Na Chromebooku zamknij aplikację i uruchom w terminalu Linux:
+
+```bash
+cd ~ && curl -fL https://raw.githubusercontent.com/Baniak88/OKDesk/8687829fcec42d0e5b301efda2e730af4ac76167/install-chromebook.sh -o install-chromebook.sh && bash install-chromebook.sh && okdesk
+```
+
+Instalator szuka archiwum w katalogu domowym i pobranych plikach. W razie braku pobiera je przez nightly.link i weryfikuje SHA-256 względem wartości z GitHub Actions. Jeśli pobieranie się nie powiedzie, przenieś ZIP z GitHuba bez rozpakowania do katalogu domowego Linux i ponów polecenie.
+
+Panel 0.2.0 ma elastyczny nagłówek, wklejanie numerycznego ID, skrót transferu plików w szerokim oknie i widok historii. W pakiecie dla ChromeOS panel odbierania połączeń zastąpiono instrukcją obsługi. Stan usługi przychodzącej nie jest w tym trybie wyświetlany. Kompilacja nie potwierdza dostępności sieci ani skuteczności zdalnego sterowania.
 
 ## Lista urządzeń na Windows i Chromebooku
 
@@ -32,7 +48,7 @@ Na komputerze z Windows, Linux lub macOS, którym chcesz sterować, uruchom zgod
 ## Windows x64
 
 1. Otwórz [GitHub Actions](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml) i wybierz udany przebieg dla gałęzi main.
-2. Po zalogowaniu do GitHub pobierz z sekcji Artifacts archiwum **OKDesk-0.1.0-x64**. Jeżeli kompilacja jeszcze trwa lub zakończyła się błędem, plik może być niedostępny.
+2. Po zalogowaniu do GitHub pobierz z sekcji Artifacts archiwum **OKDesk-0.2.0-x64**. Jeżeli kompilacja jeszcze trwa lub zakończyła się błędem, plik może być niedostępny.
 3. Rozpakuj archiwum na testowym komputerze Windows x64. Plik wykonywalny jest niepodpisany. Nie wyłączaj zabezpieczeń systemu. Sprawdź źródła przed uruchomieniem.
 4. Do próby użyj dwóch własnych urządzeń. Sprawdź nazwę na panelu głównym, otwórz wskazówki i sprawdź oba języki. Wybierz ręczne zatwierdzanie sesji w ustawieniach bezpieczeństwa RustDesk. Najpierw odrzuć próbę połączenia, następnie zaakceptuj kolejną i sprawdź rozłączenie po obu stronach.
 
