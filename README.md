@@ -1,10 +1,31 @@
-# OKDesk 0.1.0 · Windows x64
+# OKDesk 0.1.0 · Windows i Chromebook
 
-[![Windows x64](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml/badge.svg)](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml)
+[![Windows i Chromebook](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml/badge.svg)](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml)
 
 Eksperymentalna wersja [RustDesk](https://github.com/rustdesk/rustdesk/tree/c3ba6f9b8e82266c839e86d104966ec568eb5f5f) z panelem OKDesk i wskazówkami bezpiecznej pomocy po polsku i angielsku. Projekt niezależny od zespołu RustDesk. Kod zmian i instrukcje budowania są dostępne tutaj, a oryginalne źródła pobierane z ustalonej rewizji podczas kompilacji.
 
-## Wersja testowa
+## Chromebook z Linuksem (Crostini)
+
+To klient do obsługi innych komputerów z Chromebooka. Uruchamia się z opcją `--no-server`, bez instalowania usługi systemowej. Nie udostępnia pulpitu ChromeOS. Linux i Windows korzystają z tej samej zmiany panelu OKDesk.
+
+1. W terminalu Linux wpisz `dpkg --print-architecture`. Obsługiwane wyniki to **amd64** (Intel/AMD) i **arm64** (ARM).
+2. W [Actions](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml) otwórz kompilację, w której zadanie Chromebook dla Twojego procesora zakończyło się sukcesem. Pobierz **OKDesk-Chromebook-amd64** lub **OKDesk-Chromebook-arm64**. Rozpakuj pliki do katalogu głównego „Pliki systemu Linux”.
+3. W terminalu wykonaj:
+
+```bash
+cd ~
+pkg="OKDesk-Chromebook-$(dpkg --print-architecture).deb"
+sha256sum -c "$pkg.sha256" && sudo apt install "./$pkg"
+okdesk
+```
+
+Po instalacji OKDesk znajdziesz także w menu aplikacji Linux. Usuwanie pakietu: `sudo apt remove okdesk`. Zaakceptuj instalację tylko po sprawdzeniu listy zmian. Program może współdzielić ustawienia z RustDesk w kontenerze. Nie uruchamiaj obu klientów jednocześnie.
+
+## Połączenia z różnymi systemami
+
+Na komputerze z Windows, Linux lub macOS, którym chcesz sterować, uruchom zgodny [klient RustDesk](https://rustdesk.com/docs/en/client/). Na obu urządzeniach ustaw tę samą infrastrukturę serwerową. Na komputerze docelowym wybierz ręczne zatwierdzanie. W OKDesk podaj ID zdalnego urządzenia i wybierz połączenie. Po zatwierdzeniu sprawdź sterowanie i rozłączenie. Zakres kontroli zależy od uprawnień systemu docelowego. Do kolejnych połączeń używaj historii klienta. Nie zapisuj haseł w repozytorium.
+
+## Windows x64
 
 1. Otwórz [GitHub Actions](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml) i wybierz udany przebieg dla gałęzi main.
 2. Po zalogowaniu do GitHub pobierz z sekcji Artifacts archiwum **OKDesk-0.1.0-x64**. Jeżeli kompilacja jeszcze trwa lub zakończyła się błędem, plik może być niedostępny.
