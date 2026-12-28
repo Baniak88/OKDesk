@@ -6,7 +6,7 @@ Eksperymentalna wersja [RustDesk](https://github.com/rustdesk/rustdesk/tree/c3ba
 
 ## Windows 0.2.1 (zmiany w kodzie)
 
-**Wstrzymaj używanie wersji Windows 0.2.0 do wyjaśnienia zgłoszonej blokady antywirusowej.** Nie wyłączaj zabezpieczeń. Zachowaj nazwę wykrycia i nazwę pliku, bez haseł i identyfikatorów sesji. Odśwież każde ujawnione hasło jednorazowe. Wersja testowa jest niepodpisana.
+**Wstrzymaj używanie wersji Windows do wyjaśnienia zgłoszonej blokady antywirusowej.** Dotyczy to również paczek testowych w Actions. Wersja 0.2.0 przeszła skan ClamAV, lecz środowisko testowe Microsoft Defender pominęło skan EXE. Wynik jest niepełny. Nie wyłączaj zabezpieczeń. Zachowaj nazwę wykrycia i nazwę pliku, bez haseł i identyfikatorów sesji. Odśwież każde ujawnione hasło jednorazowe. Wersja testowa jest niepodpisana.
 
 Usunięto kartę zachęcającą do instalacji. Uprawnienia i ograniczenia wersji przenośnej pozostają bez zmian. Hasło w panelu głównym jest widoczne podczas przytrzymania oka, maksymalnie 5 sekund. Usunięto kopiowanie hasła dwuklikiem. Skan w CI to dodatkowa kontrola, nie gwarantuje bezpieczeństwa.
 

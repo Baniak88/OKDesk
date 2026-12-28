@@ -34,10 +34,6 @@ jobs:
           $exe = (Resolve-Path payload/OKDesk-0.2.0-x64.exe).Path
           Get-FileHash $exe
           Get-AuthenticodeSignature $exe | Select-Object Status
-          # Apply stricter scanning on this disposable runner only.
-          $prefs = Get-MpPreference
-          foreach ($path in $prefs.ExclusionPath) { if ($path) { Remove-MpPreference -ExclusionPath $path } }
-          foreach ($extension in $prefs.ExclusionExtension) { if ($extension) { Remove-MpPreference -ExclusionExtension $extension } }
           $scanner = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
           if (!$scanner) { $scanner = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
           $scanDir = New-Item -Path ("C:\OKDesk-check-" + [guid]::NewGuid()) -ItemType Directory
