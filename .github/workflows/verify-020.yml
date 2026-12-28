@@ -9,12 +9,13 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: windows-2025
+    runs-on: windows-2022
     steps:
       - name: Confirm Microsoft Defender is available
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          Start-Service WinDefend
           $status = Get-MpComputerStatus
           if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) { throw 'Defender unavailable, check is inconclusive' }
           try { Update-MpSignature -UpdateSource MMPC -ErrorAction Stop }
@@ -35,3 +36,22 @@ jobs:
           Get-AuthenticodeSignature $exe | Select-Object Status
           & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $exe
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $exe) -or (Get-MpThreatDetection)) { throw 'Scan failed or detected threats. Do not use.' }
+
+  independent-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify exact release bytes and scan without executing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Baniak88/OKDesk/actions/artifacts/18089001123/zip > package.zip
+          echo "70fc80af9268613ffe78c93f568b7d75d4704781a88c496c6c88443e710a0ff7  package.zip" | sha256sum -c -
+          unzip -q package.zip -d payload
+          echo "6632C107BB47D11394DF169DC1C39B0D5E849BA5104CD2678A35D2C1E31F4E10  payload/OKDesk-0.2.0-x64.exe" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam
+          sudo freshclam
+          clamscan --version
+          clamscan --alert-exceeds-max=yes --max-filesize=512M --max-scansize=1024M -r payload
