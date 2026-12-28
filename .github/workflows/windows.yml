@@ -266,13 +266,13 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./SignOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/OKDesk-0.1.0-x64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/OKDesk-0.2.0-x64.exe
 
       - name: Save portable OKDesk
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: OKDesk-0.1.0-x64
-          path: SignOutput/OKDesk-0.1.0-x64.exe
+          name: OKDesk-0.2.0-x64
+          path: SignOutput/OKDesk-0.2.0-x64.exe
           if-no-files-found: error
 
   chromebook:

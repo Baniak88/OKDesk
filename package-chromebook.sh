@@ -15,7 +15,7 @@ cp -a "$app"/{data,lib,rustdesk} "$out/opt/okdesk/"
 cp "$(dirname "$0")/LICENSE" "$out/usr/share/doc/okdesk/copyright"
 cat > "$out/DEBIAN/control" <<EOF
 Package: okdesk
-Version: 0.1.0-1
+Version: 0.2.0-1
 Architecture: $arch
 Maintainer: OKDesk <211062045+Baniak88@users.noreply.github.com>
 Depends: $(dpkg-deb -f "$deb" Depends)
