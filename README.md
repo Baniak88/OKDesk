@@ -4,9 +4,14 @@
 
 Eksperymentalna wersja [RustDesk](https://github.com/rustdesk/rustdesk/tree/c3ba6f9b8e82266c839e86d104966ec568eb5f5f) z panelem OKDesk i wskazówkami bezpiecznej pomocy po polsku i angielsku. Projekt niezależny od zespołu RustDesk. Kod zmian i instrukcje budowania są dostępne tutaj, a oryginalne źródła pobierane z ustalonej rewizji podczas kompilacji.
 
-## Pobierz 0.2.0
+## Windows 0.2.1 (zmiany w kodzie)
 
-- [OKDesk-0.2.0-x64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18089001123)
+**Wstrzymaj używanie wersji Windows 0.2.0 do wyjaśnienia zgłoszonej blokady antywirusowej.** Nie wyłączaj zabezpieczeń. Zachowaj nazwę wykrycia i nazwę pliku, bez haseł i identyfikatorów sesji. Odśwież każde ujawnione hasło jednorazowe. Wersja testowa jest niepodpisana.
+
+Usunięto kartę zachęcającą do instalacji. Uprawnienia i ograniczenia wersji przenośnej pozostają bez zmian. Hasło w panelu głównym jest widoczne podczas przytrzymania oka, maksymalnie 5 sekund. Usunięto kopiowanie hasła dwuklikiem. Skan w CI to dodatkowa kontrola, nie gwarantuje bezpieczeństwa.
+
+## Chromebook 0.2.0
+
 - [OKDesk-Chromebook-amd64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18087930551)
 - [OKDesk-Chromebook-arm64](https://github.com/Baniak88/OKDesk/actions/runs/52378305305/artifacts/18085944460)
 
@@ -48,7 +53,7 @@ Na komputerze z Windows, Linux lub macOS, którym chcesz sterować, uruchom zgod
 ## Windows x64
 
 1. Otwórz [GitHub Actions](https://github.com/Baniak88/OKDesk/actions/workflows/windows.yml) i wybierz udany przebieg dla gałęzi main.
-2. Po zalogowaniu do GitHub pobierz z sekcji Artifacts archiwum **OKDesk-0.2.0-x64**. Jeżeli kompilacja jeszcze trwa lub zakończyła się błędem, plik może być niedostępny.
+2. Po zalogowaniu do GitHub pobierz z sekcji Artifacts archiwum **OKDesk-0.2.1-x64**. Jeżeli kompilacja jeszcze trwa lub zakończyła się błędem, plik może być niedostępny.
 3. Rozpakuj archiwum na testowym komputerze Windows x64. Plik wykonywalny jest niepodpisany. Nie wyłączaj zabezpieczeń systemu. Sprawdź źródła przed uruchomieniem.
 4. Do próby użyj dwóch własnych urządzeń. Sprawdź nazwę na panelu głównym, otwórz wskazówki i sprawdź oba języki. Wybierz ręczne zatwierdzanie sesji w ustawieniach bezpieczeństwa RustDesk. Najpierw odrzuć próbę połączenia, następnie zaakceptuj kolejną i sprawdź rozłączenie po obu stronach.
 

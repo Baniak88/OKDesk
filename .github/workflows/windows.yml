@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['package-chromebook.sh', 'okdesk.patch', '.github/workflows/**']
+    paths: ['package-chromebook.sh', 'okdesk.patch', '.github/workflows/windows.yml', '.github/workflows/bridge.yml', '.github/workflows/third-party-RustDeskTempTopMostWindow.yml']
 permissions:
   contents: read
 env:
@@ -249,13 +249,6 @@ jobs:
           name: ${{ matrix.job.arch == 'aarch64' && 'topmostwindow-artifacts-ARM64' || 'topmostwindow-artifacts-x64' }}
           path: "./rustdesk"
 
-      - name: Upload unsigned
-        if: env.UPLOAD_ARTIFACT == 'true'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: rustdesk-unsigned-windows-${{ matrix.job.arch }}
-          path: rustdesk
-
       - name: Build self-extracted executable
         shell: bash
         if: env.UPLOAD_ARTIFACT == 'true'
@@ -266,16 +259,34 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./SignOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/OKDesk-0.2.0-x64.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/OKDesk-0.2.1-x64.exe
 
+      - name: Check Windows payload and portable package before upload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $status = Get-MpComputerStatus
+          if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) { throw 'Defender unavailable' }
+          if ($status.AntivirusSignatureAge -gt 1) { Update-MpSignature -UpdateSource MMPC }
+          $status = Get-MpComputerStatus
+          $status | Format-List AntivirusSignatureVersion,AntivirusSignatureLastUpdated
+          if (!$status.AntivirusSignatureLastUpdated -or $status.AntivirusSignatureLastUpdated -lt (Get-Date).AddHours(-48)) { throw 'Stale signatures' }
+          $exe = (Resolve-Path SignOutput/OKDesk-0.2.1-x64.exe).Path
+          foreach ($target in @((Resolve-Path rustdesk).Path, $exe)) {
+            & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $target
+            if ($LASTEXITCODE -ne 0 -or (Get-MpThreatDetection)) { throw 'Scan inconclusive or positive, withholding package' }
+          }
+          Get-FileHash $exe
+          Get-AuthenticodeSignature $exe | Format-List Status
       - name: Save portable OKDesk
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: OKDesk-0.2.0-x64
-          path: SignOutput/OKDesk-0.2.0-x64.exe
+          name: OKDesk-0.2.1-x64
+          path: SignOutput/OKDesk-0.2.1-x64.exe
           if-no-files-found: error
 
   chromebook:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[windows-only]')
     needs: [generate-bridge]
     name: Chromebook ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.on }}

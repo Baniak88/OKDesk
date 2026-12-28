@@ -175,7 +175,7 @@ index d5facfa..badbb6a 100644
    }
  }
 diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
-index e7029ba..e57d57c 100644
+index e7029ba..3fdd2aa 100644
 --- a/flutter/lib/desktop/pages/desktop_home_page.dart
 +++ b/flutter/lib/desktop/pages/desktop_home_page.dart
 @@ -77,6 +77,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
@@ -279,7 +279,39 @@ index e7029ba..e57d57c 100644
                ],
              ),
              if (isOutgoingOnly)
-@@ -387,44 +439,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -321,24 +373,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+                   Row(
+                     children: [
+                       Expanded(
+-                        child: GestureDetector(
+-                          onDoubleTap: () {
+-                            if (showOneTime) {
+-                              Clipboard.setData(
+-                                  ClipboardData(text: model.serverPasswd.text));
+-                              showToast(translate("Copied"));
++                        child: ValueListenableBuilder<TextEditingValue>(
++                          valueListenable: model.serverPasswd,
++                          builder: (context, value, child) {
++                            if (!showOneTime) {
++                              return const Text('-', maxLines: 1,
++                                  overflow: TextOverflow.ellipsis);
+                             }
++                            return _PrivateCode(code: value.text);
+                           },
+-                          child: TextFormField(
+-                            controller: model.serverPasswd,
+-                            readOnly: true,
+-                            decoration: InputDecoration(
+-                              border: InputBorder.none,
+-                              contentPadding:
+-                                  EdgeInsets.only(top: 14, bottom: 10),
+-                            ),
+-                            style: TextStyle(fontSize: 15),
+-                          ).workaroundFreezeLinuxMint(),
+                         ),
+                       ),
+                       if (showOneTime)
+@@ -387,44 +430,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
      );
    }
  
@@ -359,7 +391,24 @@ index e7029ba..e57d57c 100644
      );
    }
  
-@@ -630,8 +681,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+@@ -471,14 +513,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+     }
+ 
+     if (isWindows && !bind.isDisableInstallation()) {
+-      if (!bind.mainIsInstalled()) {
+-        return buildInstallCard(
+-            "", bind.isOutgoingOnly() ? "" : "install_tip", "Install",
+-            () async {
+-          await rustDeskWinManager.closeAllSubWindows();
+-          bind.mainGotoInstall();
+-        });
+-      } else if (bind.mainIsInstalledLowerVersion()) {
++      // Keep upgrade notices, but do not solicit installation in portable mode.
++      if (bind.mainIsInstalled() && bind.mainIsInstalledLowerVersion()) {
+         return buildInstallCard(
+             "Status", "Your installation is lower version.", "Click to upgrade",
+             () async {
+@@ -630,8 +666,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                  begin: Alignment.centerLeft,
                  end: Alignment.centerRight,
                  colors: [
@@ -370,3 +419,76 @@ index e7029ba..e57d57c 100644
                  ],
                )),
                padding: EdgeInsets.all(20),
+@@ -1153,3 +1189,72 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
+     );
+   });
+ }
++
++
++class _PrivateCode extends StatefulWidget {
++  final String code;
++  const _PrivateCode({required this.code});
++
++  @override
++  State<_PrivateCode> createState() => _PrivateCodeState();
++}
++
++class _PrivateCodeState extends State<_PrivateCode> {
++  bool visible = false;
++  Timer? timeout;
++
++  @override
++  void didUpdateWidget(covariant _PrivateCode oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.code != widget.code) {
++      timeout?.cancel();
++      visible = false;
++    }
++  }
++
++  void hide() {
++    timeout?.cancel();
++    if (mounted && visible) setState(() => visible = false);
++  }
++
++  void reveal() {
++    timeout?.cancel();
++    setState(() => visible = true);
++    timeout = Timer(const Duration(seconds: 5), hide);
++  }
++
++  @override
++  void dispose() {
++    timeout?.cancel();
++    super.dispose();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final pl = Localizations.localeOf(context).languageCode == 'pl' ||
++        translate('Your Desktop') == 'Twój pulpit';
++    final hint = pl ? 'Przytrzymaj, aby pokazać hasło' : 'Hold to reveal password';
++    return Row(children: [
++      Expanded(child: FittedBox(
++        alignment: Alignment.centerLeft,
++        fit: BoxFit.scaleDown,
++        child: Text(visible ? widget.code : '••••••••',
++            maxLines: 1, style: const TextStyle(fontSize: 16)),
++      )),
++      Tooltip(
++        message: hint,
++        child: MouseRegion(
++          cursor: SystemMouseCursors.click,
++          onExit: (_) => hide(),
++          child: Listener(
++            onPointerDown: (_) => reveal(),
++            onPointerCancel: (_) => hide(),
++            onPointerUp: (_) => hide(),
++            child: SizedBox(width: 38, height: 42,
++              child: Icon(visible ? Icons.visibility_off : Icons.visibility, size: 19)),
++          ),
++        ),
++      ),
++    ]);
++  }
++}

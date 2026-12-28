@@ -17,8 +17,9 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $status = Get-MpComputerStatus
           if (!$status.AntivirusEnabled -or !$status.AMServiceEnabled) { throw 'Defender unavailable, check is inconclusive' }
-          Update-MpSignature
-          Get-MpComputerStatus | Select-Object AntivirusSignatureVersion,AntivirusSignatureLastUpdated
+          try { Update-MpSignature -UpdateSource MMPC -ErrorAction Stop }
+          catch { Write-Warning "Update failed. Diagnostic scan only, see definition timestamp." }
+          Get-MpComputerStatus | Format-List AntivirusSignatureVersion,AntivirusSignatureLastUpdated
       - name: Verify original archive and scan without launching it
         shell: pwsh
         env:
