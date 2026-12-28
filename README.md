@@ -4,6 +4,10 @@
 
 Eksperymentalna wersja [RustDesk](https://github.com/rustdesk/rustdesk/tree/c3ba6f9b8e82266c839e86d104966ec568eb5f5f) z panelem OKDesk i wskazówkami bezpiecznej pomocy po polsku i angielsku. Projekt niezależny od zespołu RustDesk. Kod zmian i instrukcje budowania są dostępne tutaj, a oryginalne źródła pobierane z ustalonej rewizji podczas kompilacji.
 
+## Lista urządzeń na Windows i Chromebooku
+
+[Pobierz OKDesk.html](https://github.com/Baniak88/OKDesk/raw/refs/heads/main/OKDesk.html) i otwórz lokalnie w Chrome. Dodaj nazwę, system i identyfikator. Przycisk „Kopiuj ID” pozwala wkleić numer w kliencie desktopowym lub w RustDesk Web. Sam panel nie steruje pulpitem. Lista nie synchronizuje się automatycznie. Do przenoszenia danych służy eksport i import JSON. Kopia zawiera jawne ID, nie publikuj jej na GitHubie. Test logiki w Node.js: `node test.cjs`.
+
 ## Chromebook z Linuksem (Crostini)
 
 To klient do obsługi innych komputerów z Chromebooka. Uruchamia się z opcją `--no-server`, bez instalowania usługi systemowej. Nie udostępnia pulpitu ChromeOS. Linux i Windows korzystają z tej samej zmiany panelu OKDesk.
