@@ -1,0 +1,28 @@
+name: Verify OKDesk Windows 0.2.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-021.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  independent-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify exact release bytes and scan without executing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/Baniak88/OKDesk/actions/artifacts/18093197290/zip > package.zip
+          echo "c13c87d092206db156efa9f582c60fc861248b199d842b0899b8fb9ba71b31eb  package.zip" | sha256sum -c -
+          unzip -q package.zip -d payload
+          sha256sum payload/OKDesk-0.2.1-x64.exe
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam
+          sudo freshclam
+          clamscan --version
+          clamscan --alert-exceeds-max=yes --max-filesize=512M --max-scansize=1024M -r payload
