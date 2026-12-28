@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$HOME"
 arch=$(dpkg --print-architecture)
 case "$arch" in
-amd64) id=18083897016; digest=1914e8cb3de0bde65a227f48420718eecf908cfbb899d0a3e267bf57b14eb0a5;;
+amd64) id=18087930551; digest=03123f2b1b46b7935407a445800917bfd8f5e6434f4156fc358c582a791316d5;;
 *) echo "Unsupported architecture: $arch"; exit 1;;
 esac
 base="OKDesk-Chromebook-$arch"
@@ -35,5 +35,6 @@ PY
 sha256sum -c "$base.deb.sha256"
 test "$(dpkg-deb -f "$base.deb" Package)" = okdesk
 test "$(dpkg-deb -f "$base.deb" Architecture)" = "$arch"
+test "$(dpkg-deb -f "$base.deb" Version)" = 0.2.0-1
 chmod 755 "$tmp"
 sudo apt install "./$base.deb"
