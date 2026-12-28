@@ -1,0 +1,115 @@
+diff --git a/flutter/lib/desktop/pages/desktop_home_page.dart b/flutter/lib/desktop/pages/desktop_home_page.dart
+index e7029ba..8c55a24 100644
+--- a/flutter/lib/desktop/pages/desktop_home_page.dart
++++ b/flutter/lib/desktop/pages/desktop_home_page.dart
+@@ -88,7 +88,29 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+         ),
+       Align(
+         alignment: Alignment.center,
+-        child: loadLogo(),
++        child: Container(
++            margin: const EdgeInsets.fromLTRB(16, 18, 16, 0),
++            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
++            decoration: BoxDecoration(
++              borderRadius: BorderRadius.circular(16),
++              gradient: const LinearGradient(
++                colors: [Color(0xff102341), Color(0xff094a58)],
++              ),
++            ),
++            child: const Row(children: [
++              Icon(Icons.devices_rounded, size: 32, color: Color(0xff63efcf)),
++              SizedBox(width: 12),
++              Expanded(child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text('OKDesk', style: TextStyle(fontSize: 23,
++                      fontWeight: FontWeight.w700, color: Colors.white)),
++                  Text('Powered by RustDesk', style: TextStyle(
++                      fontSize: 11, color: Color(0xffc5e5ed))),
++                ],
++              )),
++            ]),
++          ),
+       ),
+       buildTip(context),
+       if (!isOutgoingOnly) buildIDBoard(context),
+@@ -387,44 +409,43 @@ class _DesktopHomePageState extends State<DesktopHomePage>
+     );
+   }
+ 
+-  buildTip(BuildContext context) {
+-    final isOutgoingOnly = bind.isOutgoingOnly();
++  Widget buildTip(BuildContext context) {
++    final outgoing = bind.isOutgoingOnly();
++    final pl = Localizations.localeOf(context).languageCode == 'pl' ||
++        translate('Your Desktop') == 'Twój pulpit';
++    if (outgoing) {
++      return Padding(padding: const EdgeInsets.all(16),
++          child: Text(translate('outgoing_only_desk_tip')));
++    }
+     return Padding(
+-      padding:
+-          const EdgeInsets.only(left: 20.0, right: 16, top: 16.0, bottom: 5),
+-      child: Column(
+-        mainAxisAlignment: MainAxisAlignment.start,
+-        crossAxisAlignment: CrossAxisAlignment.start,
+-        children: [
+-          Column(
+-            children: [
+-              if (!isOutgoingOnly)
+-                Align(
+-                  alignment: Alignment.centerLeft,
+-                  child: Text(
+-                    translate("Your Desktop"),
+-                    style: Theme.of(context).textTheme.titleLarge,
+-                  ),
+-                ),
+-            ],
+-          ),
+-          SizedBox(
+-            height: 10.0,
+-          ),
+-          if (!isOutgoingOnly)
+-            Text(
+-              translate("desk_tip"),
+-              overflow: TextOverflow.clip,
+-              style: Theme.of(context).textTheme.bodySmall,
+-            ),
+-          if (isOutgoingOnly)
+-            Text(
+-              translate("outgoing_only_desk_tip"),
+-              overflow: TextOverflow.clip,
+-              style: Theme.of(context).textTheme.bodySmall,
++      padding: const EdgeInsets.fromLTRB(20, 14, 16, 4),
++      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
++        Text(translate('Your Desktop'),
++            style: Theme.of(context).textTheme.titleLarge),
++        const SizedBox(height: 6),
++        Text(translate('desk_tip'), style: Theme.of(context).textTheme.bodySmall),
++        TextButton.icon(
++          icon: const Icon(Icons.shield_outlined, size: 16),
++          label: Text(pl ? 'Bezpieczna pomoc' : 'Safe support'),
++          onPressed: () => showDialog<void>(
++            context: context,
++            builder: (ctx) => AlertDialog(
++              title: Text(pl ? 'Zanim udostępnisz ekran' : 'Before sharing your screen'),
++              content: SingleChildScrollView(child: Text(pl
++                ? '1. Potwierdź tożsamość osoby, która ma Ci pomóc.\\n\\n'
++                  '2. Zamknij prywatne dokumenty i bankowość.\\n\\n'
++                  '3. Zezwól tylko na uzgodnione działania. W razie wątpliwości zakończ sesję.'
++                : '1. Verify who is helping you.\\n\\n'
++                  '2. Close private documents and online banking.\\n\\n'
++                  '3. Allow only agreed actions. End the session if unsure.')),
++              actions: [
++                TextButton(onPressed: () => Navigator.of(ctx).pop(),
++                    child: Text(pl ? 'Rozumiem' : 'Got it')),
++              ],
+             ),
+-        ],
+-      ),
++          ),
++        ),
++      ]),
+     );
+   }
+ 
