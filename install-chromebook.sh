@@ -4,6 +4,7 @@ cd "$HOME"
 arch=$(dpkg --print-architecture)
 case "$arch" in
 amd64) id=18087930551; digest=03123f2b1b46b7935407a445800917bfd8f5e6434f4156fc358c582a791316d5;;
+arm64) id=18085944460; digest=1f569a23ee1a14ec863d9ccb3336fa62d7e23fc88c1d5b7ebee9f413f8f2a06b;;
 *) echo "Unsupported architecture: $arch"; exit 1;;
 esac
 base="OKDesk-Chromebook-$arch"
