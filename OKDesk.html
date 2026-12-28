@@ -1,0 +1,74 @@
+<!doctype html><html lang=pl><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>OKDesk | Moje urządzenia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#122340;font:16px system-ui}main,header div{max-width:940px;margin:auto;padding:24px}header{background:linear-gradient(110deg,#102341,#094a58);color:white}header div,article,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong{font-size:24px}strong span{color:#63efcf}a{margin-left:auto;color:#afffe9}h1{letter-spacing:-1px;margin-bottom:8px}p,small{color:#476078}form,article{background:white;border-radius:16px;padding:18px;margin:12px 0;border:1px solid #dae3ef}form{display:grid;grid-template-columns:2fr 1fr 1.5fr auto;gap:12px;align-items:end}input,select,button{border:1px solid #ccd9e7;background:white;color:inherit;font:inherit;border-radius:9px;padding:11px;min-width:0}input,select{width:100%;margin-top:5px}label{font-size:14px;font-weight:600}button{cursor:pointer;font-weight:600}button:hover{border-color:#007568}form button,article button:first-of-type{background:#08685f;color:white}article div{flex:1;min-width:160px;overflow-wrap:anywhere}article small{display:block;margin-top:6px}nav{margin:25px 0 12px}nav input{flex:1;min-width:180px}output{color:#08685f;font-weight:600}summary{cursor:pointer}details{margin-top:24px} @media(max-width:720px){form{grid-template-columns:1fr}main{padding:14px}article div{flex-basis:100%}}
+</style>
+<header><div><strong><span>OK</span>Desk</strong> / Panel urządzeń <a href="https://rustdesk.com/web" target="_blank" rel="noopener noreferrer">Otwórz RustDesk Web ↗</a></div></header>
+<main><h1>Moje urządzenia</h1>
+<p>Skopiuj ID i wklej je w OKDesk lub RustDesk Web. Połączenie zatwierdza osoba przy drugim urządzeniu.</p>
+<form id="add"><label>Nazwa urządzenia<input id="device" placeholder="np. Komputer w biurze" maxlength="64" required></label>
+<label>System<select id="os"><option>Windows</option><option>Linux</option><option>macOS</option><option>Android</option><option>Inny</option></select></label>
+<label>ID RustDesk<input id="remote" placeholder="123 456 789" maxlength="24" inputmode="numeric" required></label><button>Dodaj</button></form>
+<output role=status></output>
+<nav><input type=search id="search" placeholder="Szukaj po nazwie, ID lub systemie" aria-label="Szukaj"><button id="save">Eksportuj</button><button id="open">Importuj</button><input type=file hidden accept=".json" id="file"></nav>
+<section></section><details><summary>Gdzie jest zapisana lista?</summary><p>Lista pozostaje w tej przeglądarce, w pamięci lokalnej powiązanej z plikiem. Zmiana lokalizacji pliku lub wyczyszczenie danych może ją usunąć. Eksportuj kopię JSON, aby przenieść ją na inny komputer. Kopia zawiera niezaszyfrowane nazwy i ID. Przechowuj ją prywatnie. Nie wpisuj haseł.</p></details></main>
+<script>
+const $=s=>document.querySelector(s), note=t=>$('output').textContent=t, key='okdesk.devices.v1'
+const systems=Array.from($('#os').options,o=>o.value)
+let devices=[]
+function validate(rows){
+ if(!Array.isArray(rows)||rows.length>1000)throw Error()
+ return rows.map(({name,os,id})=>{
+ if(typeof name!=='string'||!name.trim()||name.length>64||!systems.includes(os)||typeof id!=='string'||!/^\d{6,16}$/.test(id))throw Error()
+ return {name:name.trim(),os,id}
+ })
+}
+function persist(next){
+ try{const rows=validate(next);localStorage.setItem(key,JSON.stringify(rows));devices=rows;render();return true}
+ catch{note('Nie udało się zapisać listy. Sprawdź dostęp do pamięci i limit 1000 wpisów.');return false}
+}
+function render(){
+ const list=$('section'),q=$('#search').value.toLowerCase().trim()
+ list.replaceChildren()
+ for(const item of devices){
+ const {name,os,id}=item
+ if(![name,os,id].some(x=>x.toLowerCase().includes(q)))continue
+ const row=document.createElement('article')
+ row.innerHTML='<div><b></b><small></small></div><button>Kopiuj ID</button><button>Usuń</button>'
+ row.querySelector('b').textContent=name
+ row.querySelector('small').textContent=os+'  ·  '+id
+ row.querySelector('button').onclick=async()=>{try{await navigator.clipboard.writeText(id);note('Skopiowano ID. Wklej je w aplikacji.')}catch{prompt('Skopiuj ID ręcznie',id)}}
+ row.lastChild.onclick=()=>{if(confirm('Usunąć '+name+'?')&&persist(devices.filter(d=>d!==item)))note('Usunięto wpis.')}
+ list.append(row)
+ }
+ if(!list.childElementCount)list.textContent=devices.length?'Brak wyników.':'Dodaj pierwsze urządzenie lub zaimportuj listę.'
+}
+$('#add').onsubmit=e=>{
+ e.preventDefault()
+ const name=$('#device').value.trim(),os=$('#os').value,id=$('#remote').value.replace(/\s/g,'')
+ if(!name||!/^\d{6,16}$/.test(id))return note('Podaj nazwę oraz ID złożone z 6 do 16 cyfr.')
+ if(devices.some(d=>d.id===id))return note('To ID jest już na liście.')
+ if(persist([...devices,{name,os,id}])){e.target.reset();$('#search').value='';render();note('Dodano urządzenie.')}
+}
+$('#search').oninput=render
+$('#save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(devices)],{type:'application/json'}))
+ a.download='OKDesk-urzadzenia.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('#open').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ try{
+ if(f.size>1048576)throw Error()
+ const all=new Map(devices.map(d=>[d.id,d]))
+ for(const d of validate(JSON.parse(await f.text())))if(!all.has(d.id))all.set(d.id,d)
+ const count=all.size-devices.length
+ if(persist([...all.values()]))note('Dodano wpisów: '+count+'. Pominięto powtarzające się ID.')
+ }catch{note('Nieprawidłowa kopia JSON lub plik większy niż 1 MB.')}
+ e.target.value=''
+}
+try{devices=validate(JSON.parse(localStorage.getItem(key)||'[]'))}catch{note('Nie można odczytać lokalnej listy.')}
+render()
+</script></html>
