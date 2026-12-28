@@ -34,9 +34,13 @@ jobs:
           $exe = (Resolve-Path payload/OKDesk-0.2.0-x64.exe).Path
           Get-FileHash $exe
           Get-AuthenticodeSignature $exe | Select-Object Status
-          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $exe
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path $exe) -or (Get-MpThreatDetection)) { throw 'Scan failed or detected threats. Do not use.' }
-
+          $scanDir = New-Item -Path ("C:\OKDesk-check-" + [guid]::NewGuid()) -ItemType Directory
+          Copy-Item $exe -Destination $scanDir.FullName
+          $copy = Join-Path $scanDir.FullName (Split-Path $exe -Leaf)
+          if ((Get-FileHash $copy).Hash -ne (Get-FileHash $exe).Hash) { throw 'Copy mismatch' }
+          $result = & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File $copy
+          $result | Write-Output
+          if ($LASTEXITCODE -ne 0 -or ($result -match 'skipped|failed') -or !($result -match 'found no threats|no threats found') -or !(Test-Path $copy) -or (Get-MpThreatDetection)) { throw 'Scan failed, skipped or detected threats. Do not use.' }
   independent-check:
     runs-on: ubuntu-24.04
     steps:
